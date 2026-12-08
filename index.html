@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نظام مصنع أفريكانو</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+
+<!-- ============ Loader ============ -->
+<div class="loader-screen" id="loader">
+  <img src="logo.png" alt="أفريكانو" class="loader-logo-img" onerror="this.style.display='none'">
+  <div class="loader-text">AFRICANO</div>
+  <div class="loader-subtext">نظام مصنع أفريكانو</div>
+  <div class="loader-spinner"></div>
+  <div class="loader-progress"><div class="loader-progress-bar" id="loaderProgressBar"></div></div>
+  <div class="loader-credit">تطوير <b>عمر عبده - Omar Abdo</b></div>
+</div>
+
+<!-- ============ Login ============ -->
+<div id="login">
+  <div class="login-bg-shapes">
+    <div class="shape shape-1"></div>
+    <div class="shape shape-2"></div>
+    <div class="shape shape-3"></div>
+  </div>
+  <div class="login-card">
+    <img src="logo.png" alt="أفريكانو" class="login-logo" onerror="this.style.display='none'">
+    <h1>نظام مصنع أفريكانو</h1>
+    <p>AFRICANO FACTORY SYSTEM</p>
+    <div class="login-field">
+      <span class="field-icon">🔒</span>
+      <input type="password" id="pwInput" placeholder="أدخل كلمة السر" autocomplete="current-password" onkeypress="if(event.key==='Enter') doLogin()">
+    </div>
+    <button class="login-btn" onclick="doLogin()">
+      <span>دخول</span>
+      <span>→</span>
+    </button>
+    <div class="login-err" id="loginErr"></div>
+    <div class="dev-credit">تطوير: عمر عبده — Omar Abdo</div>
+  </div>
+</div>
+
+<!-- ============ App ============ -->
+<div id="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <img src="logo.png" alt="أفريكانو" class="sidebar-logo" onerror="this.style.display='none'">
+      <div>
+        <h2>نظام مصنع أفريكانو</h2>
+        <p>AFRICANO FACTORY</p>
+      </div>
+    </div>
+    <div class="nav-section">القائمة الرئيسية</div>
+    <div class="nav-item active" onclick="go('dashboard',event)"><span class="icon">📊</span> لوحة التحكم</div>
+    <div class="nav-item" onclick="go('team',event)"><span class="icon">👥</span> الفريق</div>
+    <div class="nav-item" onclick="go('products',event)"><span class="icon">📦</span> الأصناف</div>
+    <div class="nav-item" onclick="go('cuts',event)"><span class="icon">✂️</span> القصّات</div>
+    <div class="nav-section">الإنتاج</div>
+    <div class="nav-item" onclick="go('work_machine',event)"><span class="icon">⚙️</span> إنتاج (مكن)</div>
+    <div class="nav-item" onclick="go('work_iron',event)"><span class="icon">🔥</span> إنتاج (مكوة)</div>
+    <div class="nav-section">الحضور والمال</div>
+    <div class="nav-item" onclick="go('attendance',event)"><span class="icon">📅</span> الحضور والغياب</div>
+    <div class="nav-item" onclick="go('advance',event)"><span class="icon">💸</span> المصاريف</div>
+    <div class="nav-item" onclick="go('pay',event)"><span class="icon">💰</span> صرف المستحقات</div>
+    <div class="nav-section">التقارير</div>
+    <div class="nav-item" onclick="go('inventory',event)"><span class="icon">📋</span> الجرد الشامل</div>
+    <div class="nav-item" onclick="go('reports',event)"><span class="icon">📈</span> تقارير العمال</div>
+    <div class="nav-item" onclick="go('backup',event)"><span class="icon">💾</span> النسخ الاحتياطي</div>
+  </aside>
+
+  <main class="main">
+    <div class="user-bar">
+      <div class="user-info">
+        <div class="user-avatar" id="userAvatar">A</div>
+        <div>
+          <div class="user-name" id="userName">مدير أفريكانو</div>
+          <div class="user-role" id="userRole">👑 مدير</div>
+        </div>
+      </div>
+      <div class="user-actions">
+        <button class="action-btn" onclick="toggleTheme()" title="تغيير الثيم">🌓</button>
+        <button class="action-btn logout-btn" onclick="logout()" title="خروج">🚪 <span>خروج</span></button>
+      </div>
+    </div>
+
+    <div class="topbar">
+      <div class="topbar-right">
+        <button class="icon-btn" onclick="toggleSidebar()" title="القائمة">☰</button>
+        <h1>🏭 نظام مصنع أفريكانو</h1>
+      </div>
+      <div class="topbar-actions"></div>
+    </div>
+
+    <!-- ============ Dashboard ============ -->
+    <div class="page active" id="page-dashboard">
+      <div class="kpis" id="dashKpis"></div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">📊 إنتاج الصنايعية</div></div>
+        <div style="height:280px"><canvas id="dashChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">🔔 التنبيهات</div></div>
+        <div id="dashAlerts"></div>
+      </div>
+    </div>
+
+    <!-- ============ Team ============ -->
+    <div class="page" id="page-team">
+      <div class="card">
+        <div class="card-header"><div class="card-title">➕ إضافة عضو</div></div>
+        <div class="form-row">
+          <div><label>الاسم</label><input id="teamName" placeholder="اسم العضو"></div>
+          <div><label>الدور</label>
+            <select id="teamRole">
+              <option value="iron">🔥 مكوة</option>
+              <option value="machine">⚙️ مكن</option>
+              <option value="floor">🏠 أرضية</option>
+              <option value="overlock">🧵 أوفر</option>
+            </select>
+          </div>
+        </div>
+        <div id="dailyRateWrap" style="display:none"><label>الأجر الأسبوعي</label><input type="number" id="teamDailyRate" value="0"></div>
+        <button class="btn" onclick="addTeam()">➕ إضافة</button>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">👥 الفريق</div></div>
+        <div id="teamBody"></div>
+      </div>
+    </div>
+
+    <!-- ============ Products ============ -->
+    <div class="page" id="page-products">
+      <div class="card">
+        <div class="card-header"><div class="card-title">➕ إضافة صنف</div></div>
+        <label>اسم الصنف</label><input id="prodName">
+        <div class="form-row">
+          <div><label>سعر المكوة</label><input type="number" id="prodIron" value="0"></div>
+          <div><label>سعر المكن</label><input type="number" id="prodMachine" value="0"></div>
+        </div>
+        <button class="btn" onclick="addProduct()">➕ إضافة</button>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">📦 الأصناف</div></div>
+        <div id="prodBody"></div>
+      </div>
+    </div>
+
+    <!-- ============ Cuts ============ -->
+    <div class="page" id="page-cuts">
+      <div class="card">
+        <div class="card-header"><div class="card-title">➕ إضافة قصّة</div></div>
+        <label>اسم القصّة</label><input id="cutName">
+        <div class="form-row">
+          <div><label>الصنف</label><select id="cutProduct"></select></div>
+          <div><label>العدد</label><input type="number" id="cutQty"></div>
+        </div>
+        <div class="form-row">
+          <div><label>التاريخ</label><input type="date" id="cutDate"></div>
+          <div><label>ملاحظات</label><input id="cutNote"></div>
+        </div>
+        <label>الألوان</label>
+        <div id="cutColorsList"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <button class="btn" onclick="addColorRow()" style="background:var(--info)">🎨 إضافة لون</button>
+          <span>الإجمالي: <b id="cutColorsTotal">0</b></span>
+        </div>
+        <button class="btn" onclick="addCut()">➕ إضافة</button>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">✂️ القصّات</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <input id="cutSearch" placeholder="🔍 بحث" style="width:auto;margin:0" oninput="renderCuts()">
+            <select id="cutFilter" style="width:auto;margin:0" onchange="renderCuts()">
+              <option value="">الكل</option>
+              <option value="open">مفتوحة</option>
+              <option value="done">مكتملة</option>
+            </select>
+            <button class="btn info sm" onclick="exportCuts()">📥 CSV</button>
+          </div>
+        </div>
+        <div id="cutsBody"></div>
+      </div>
+    </div>
+
+    <!-- ============ Work Machine ============ -->
+    <div class="page" id="page-work_machine">
+      <div class="card">
+        <div class="card-header"><div class="card-title">➕ تسجيل إنتاج (مكن)</div></div>
+        <div class="form-row">
+          <div><label>الصنايعي</label><select id="workWorkerMachine"></select></div>
+          <div><label>القصّة</label><select id="workCutMachine" onchange="updateCutRemainingMachine()"></select></div>
+        </div>
+        <div id="cutRemainingInfoMachine" style="display:none;padding:8px;background:var(--bg);border-radius:8px;margin-bottom:10px"></div>
+        <div class="form-row">
+          <div><label>اللون</label><select id="workColorMachine"></select></div>
+          <div><label>العدد</label><input type="number" id="workQtyMachine"></div>
+        </div>
+        <button class="btn" onclick="addWorkMachine()">➕ تسجيل</button>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">📋 سجل الإنتاج</div></div>
+        <div id="workLogsMachine"></div>
+      </div>
+    </div>
+
+    <!-- ============ Work Iron ============ -->
+    <div class="page" id="page-work_iron">
+      <div class="card">
+        <div class="card-header"><div class="card-title">➕ تسجيل إنتاج (مكوة)</div></div>
+        <div class="form-row">
+          <div><label>المكوة</label><select id="workWorkerIron"></select></div>
+          <div><label>القصّة</label><select id="workCutIron" onchange="updateCutRemainingIron()"></select></div>
+        </div>
+        <div id="cutRemainingInfoIron" style="display:none;padding:8px;background:var(--bg);border-radius:8px;margin-bottom:10px"></div>
+        <div class="form-row">
+          <div><label>اللون</label><select id="workColorIron"></select></div>
+          <div><label>العدد</label><input type="number" id="workQtyIron"></div>
+        </div>
+        <button class="btn" onclick="addWorkIron()">➕ تسجيل</button>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">📋 سجل الإنتاج</div></div>
+        <div id="workLogsIron"></div>
+      </div>
+    </div>
+
+    <!-- ============ Attendance ============ -->
+    <div class="page" id="page-attendance">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📅 الحضور والغياب</div>
+          <div style="display:flex;gap:6px;align-items:center">
+            <button class="btn sm" onclick="moveWeek(-1)">◀ السابق</button>
+            <span id="attWeekLabel" style="font-size:12px;font-weight:700"></span>
+            <button class="btn sm" onclick="moveWeek(1)">التالي ▶</button>
+          </div>
+        </div>
+        <select id="attWorker" onchange="renderAttendance()" style="margin-bottom:10px"></select>
+        <div id="attGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px"></div>
+      </div>
+      <div id="attSummary"></div>
+    </div>
+
+    <!-- ============ Advances ============ -->
+    <div class="page" id="page-advance">
+      <div class="card">
+        <div class="card-header"><div class="card-title">➕ تسجيل مصروف</div></div>
+        <div class="form-row">
+          <div><label>العضو</label><select id="advWorker"></select></div>
+          <div><label>المبلغ</label><input type="number" id="advAmount"></div>
+        </div>
+        <label>ملاحظة</label><input id="advNote">
+        <button class="btn" onclick="addAdvance()">➕ تسجيل</button>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">📋 المصاريف</div></div>
+        <div id="advLogs"></div>
+      </div>
+    </div>
+
+    <!-- ============ Pay (صرف مستحقات - متعدد الأسابيع) ============ -->
+    <div class="page" id="page-pay">
+      <div class="card">
+        <div class="card-header"><div class="card-title">➕ صرف مستحقات</div></div>
+        <div class="form-row">
+          <div><label>العضو</label><select id="payWorker" onchange="renderPayments()"></select></div>
+          <div><label>نطاق الأسابيع</label>
+            <select id="payRangeMode" onchange="onPayRangeChange()">
+              <option value="week1">📅 أسبوع واحد</option>
+              <option value="week2">📅 أسبوعين</option>
+              <option value="week3">📅 3 أسابيع</option>
+              <option value="custom">📅 نطاق مخصص</option>
+              <option value="all">📊 الكل (كل الفترات)</option>
+            </select>
+          </div>
+        </div>
+        <div id="payRangeControls" style="margin-bottom:12px"></div>
+        <div id="payWeekDetails"></div>
+        <div class="form-row" style="margin-top:12px">
+          <div><label>المبلغ</label><input type="number" id="payAmount"></div>
+          <div><label>ملاحظة</label><input id="payNote"></div>
+        </div>
+        <button class="btn" onclick="addPayment()">➕ صرف</button>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">📋 السجل</div></div>
+        <div id="payLogs"></div>
+      </div>
+    </div>
+
+    <!-- ============ Inventory ============ -->
+    <div class="page" id="page-inventory">
+      <div class="card">
+        <div class="card-header"><div class="card-title">📋 الجرد الشامل — <span id="invDate"></span></div></div>
+        <div class="kpis" id="invKpis"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">👥 الفريق</div></div>
+        <div class="table-wrap"><table>
+          <tr><th>#</th><th>الاسم</th><th>الدور</th><th>التفاصيل</th><th>الصافي</th></tr>
+          <tbody id="invTeamBody"></tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">✂️ القصّات</div></div>
+        <div class="table-wrap"><table>
+          <tr><th>القصة</th><th>الصنف</th><th>العدد</th><th>موزع</th><th>الباقي</th></tr>
+          <tbody id="invCutsBody"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- ============ Reports ============ -->
+    <div class="page" id="page-reports">
+      <div class="card">
+        <div class="card-header"><div class="card-title">📈 تقرير عامل (تفصيل أسبوعي)</div></div>
+        <div class="form-row-3">
+          <div><label>العامل</label><select id="repWorker" onchange="renderWorkerReport()"></select></div>
+          <div><label>من</label><input type="date" id="repFrom" onchange="renderWorkerReport()"></div>
+          <div><label>إلى</label><input type="date" id="repTo" onchange="renderWorkerReport()"></div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn info" onclick="shareReport()">📤 مشاركة</button>
+          <button class="btn" onclick="downloadPDF('reportBody','report')">📥 PDF</button>
+        </div>
+      </div>
+      <div id="reportBody"></div>
+    </div>
+
+    <!-- ============ Backup ============ -->
+    <div class="page" id="page-backup">
+      <div class="card">
+        <div class="card-header"><div class="card-title">💾 النسخ الاحتياطي</div></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn" onclick="backupData()">📥 تحميل نسخة</button>
+          <label class="btn info" style="cursor:pointer;display:inline-flex;align-items:center">
+            📤 استرجاع نسخة
+            <input type="file" accept=".json" onchange="restoreData(event)" style="display:none">
+          </label>
+          <button class="btn danger" onclick="wipeAll()">🗑️ حذف كل البيانات</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ============ Toast ============ -->
+<div class="toast" id="toast"></div>
+
+<!-- ============ Confirm Modal ============ -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <h3 id="modalTitle"></h3>
+    <div id="modalBody"></div>
+    <div class="modal-actions">
+      <button class="btn danger" onclick="modalConfirm()">تأكيد</button>
+      <button class="btn" onclick="modalClose()" style="background:var(--text-muted)">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Edit Modal ============ -->
+<div class="modal-bg" id="editModalBg">
+  <div class="modal">
+    <h3 id="editModalTitle">✏️ تعديل</h3>
+    <div id="editModalBody"></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="saveEdit()">💾 حفظ</button>
+      <button class="btn" onclick="closeEditModal()" style="background:var(--text-muted)">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<footer style="text-align:center;padding:20px;color:var(--text-muted);font-size:12px;font-weight:600">
+  نظام مصنع أفريكانو © 2025 • تطوير: <b style="color:var(--primary)">عمر عبده - Omar Abdo</b>
+</footer>
+
+<script src="main.js"></script>
+</body>
+</html>
